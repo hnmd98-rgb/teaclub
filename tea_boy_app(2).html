@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <title>Tea Boy – Daily Tap & Monthly Accounts</title>
+  <style>
+    :root {
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --primary: #1e3a8a;
+      --text: #111827;
+      --muted: #6b7280;
+      --tea-bg: #fef3c7;
+      --tea-border: #f59e0b;
+      --tea-text: #92400e;
+      --coffee-bg: #ede9fe;
+      --coffee-border: #8b5cf6;
+      --coffee-text: #5b21b6;
+      --biscuit-bg: #dcfce7;
+      --biscuit-border: #10b981;
+      --biscuit-text: #065f46;
+      --other-bg: #e0f2fe;
+      --other-border: #0284c7;
+      --other-text: #075985;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 90px;
+    }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    header h1 { margin: 0; font-size: 18px; font-weight: 700; }
+    .date-picker {
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .tab-btn {
+      background: rgba(255,255,255,0.12);
+      border: none;
+      color: #e5e7eb;
+      padding: 8px 4px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    }
+    .container { max-width: 760px; margin: 0 auto; padding: 12px; }
+    .search-bar {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid #d1d5db;
+      font-size: 15px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+    .person-card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      border: 1px solid #e5e7eb;
+    }
+    .person-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .person-name { font-size: 16px; font-weight: 700; color: #111827; }
+    .person-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .person-stats {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary);
+      background: #eff6ff;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+    .wa-btn {
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      padding: 5px 9px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .wa-btn:active { transform: scale(0.96); }
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+    @media (min-width: 540px) {
+      .btn-grid { grid-template-columns: repeat(6, 1fr); }
+    }
+    .item-btn {
+      position: relative;
+      border-radius: 10px;
+      padding: 9px 6px;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.08s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 60px;
+    }
+    .item-btn:active { transform: scale(0.94); }
+    .item-btn.tea { background: var(--tea-bg); border: 1.5px solid var(--tea-border); color: var(--tea-text); }
+    .item-btn.coffee { background: var(--coffee-bg); border: 1.5px solid var(--coffee-border); color: var(--coffee-text); }
+    .item-btn.biscuit { background: var(--biscuit-bg); border: 1.5px solid var(--biscuit-border); color: var(--biscuit-text); }
+    .item-btn.other { background: var(--other-bg); border: 1.5px solid var(--other-border); color: var(--other-text); }
+    .btn-title { font-size: 12px; font-weight: 700; line-height: 1.15; }
+    .btn-price { font-size: 11px; opacity: 0.85; margin-top: 3px; font-weight: 600; }
+    .badge {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      background: #dc2626;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      min-width: 20px;
+      height: 20px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 5px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+    .toast-bar {
+      position: fixed;
+      bottom: 14px;
+      left: 14px;
+      right: 14px;
+      max-width: 732px;
+      margin: 0 auto;
+      background: #111827;
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 12px;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.25);
+      z-index: 200;
+      font-size: 14px;
+    }
+    .undo-btn {
+      background: #ef4444;
+      color: #fff;
+      border: none;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-left: 10px;
+      white-space: nowrap;
+    }
+    .section-card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      border: 1px solid #e5e7eb;
+      overflow-x: auto;
+    }
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 540px) {
+      .cat-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .cat-box {
+      border-radius: 10px;
+      padding: 10px;
+      border-width: 1.5px;
+      border-style: solid;
+    }
+    .cat-box.tea { background: var(--tea-bg); border-color: var(--tea-border); color: var(--tea-text); }
+    .cat-box.coffee { background: var(--coffee-bg); border-color: var(--coffee-border); color: var(--coffee-text); }
+    .cat-box.biscuit { background: var(--biscuit-bg); border-color: var(--biscuit-border); color: var(--biscuit-text); }
+    .cat-box.other { background: var(--other-bg); border-color: var(--other-border); color: var(--other-text); }
+    .cat-title { font-size: 13px; font-weight: 800; margin-bottom: 6px; }
+    .cat-line { font-size: 12px; font-weight: 600; margin-top: 3px; }
+    .doc-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid #f3f4f6;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .doc-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .empty-box {
+      background: #fff;
+      border: 1px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 24px 16px;
+      text-align: center;
+      color: #4b5563;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 6px; border-bottom: 1px solid #e5e7eb; text-align: left; }
+    th { background: #f9fafb; font-weight: 700; color: #374151; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .action-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
+    .btn-action {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-action.secondary { background: #059669; }
+    .btn-action.danger { background: #dc2626; }
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 6px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .input-sm { padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <h1>☕ Tea Boy Register</h1>
+    <input type="date" id="activeDate" class="date-picker" />
+  </div>
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="switchTab('tap')">1. Tap Entry</button>
+    <button class="tab-btn" onclick="switchTab('summary')">2. Monthly Bill</button>
+    <button class="tab-btn" onclick="switchTab('log')">3. Daily Log</button>
+    <button class="tab-btn" onclick="switchTab('settings')">4. Settings</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- TAB 1: TAP SCREEN -->
+  <div id="tab-tap">
+    <input type="text" id="searchInput" class="search-bar" placeholder="🔍 Search customer name..." oninput="renderTapScreen()" />
+    <div id="peopleList"></div>
+  </div>
+
+  <!-- TAB 2: MONTHLY SUMMARY -->
+  <div id="tab-summary" class="hidden">
+    <div class="section-card">
+      <div class="action-row">
+        <label style="font-weight:700;font-size:14px;">Select Month:</label>
+        <input type="month" id="summaryMonth" class="input-sm" onchange="renderSummary()" />
+        <button class="btn-action secondary" onclick="exportSummaryCSV()">⬇ Export Bill CSV</button>
+        <button class="btn-action" onclick="copyWhatsAppBill()">📲 Copy All Bills</button>
+      </div>
+      <div id="summaryTableWrap"></div>
+    </div>
+
+    <div class="section-card" id="itemTotalsSection">
+      <h3 style="margin-top:0;margin-bottom:4px;">📊 Item & Category Totals (Day vs. Month)</h3>
+      <p id="itemTotalsSubtitle" style="font-size:12px;color:#6b7280;margin-top:0;margin-bottom:12px;"></p>
+      <div id="categoryTotalsWrap"></div>
+      <div id="itemBreakdownWrap"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: DAILY LOG -->
+  <div id="tab-log" class="hidden">
+    <div class="section-card">
+      <div class="action-row">
+        <button class="btn-action secondary" onclick="exportLogCSV()">⬇ Export Full Log CSV</button>
+      </div>
+      <div id="logTableWrap"></div>
+    </div>
+  </div>
+
+  <!-- TAB 4: SETTINGS -->
+  <div id="tab-settings" class="hidden">
+    <div class="section-card">
+      <h3 style="margin-top:0;">Add Customer & WhatsApp Number</h3>
+      <p style="font-size:12px;color:#6b7280;margin-top:0;">Enter customer name and WhatsApp number with country code without + (e.g. 923001234567).</p>
+      <div class="action-row">
+        <input type="text" id="newCustomerName" class="input-sm" placeholder="Customer name..." style="flex:1;min-width:150px;" />
+        <input type="tel" id="newCustomerPhone" class="input-sm" placeholder="WhatsApp number..." style="width:175px;" />
+        <button class="btn-action" onclick="addCustomer()">+ Add Customer</button>
+      </div>
+      <div id="customersSettings"></div>
+    </div>
+
+    <div class="section-card">
+      <h3 style="margin-top:0;">Add Item & Price (Rs)</h3>
+      <div class="action-row">
+        <input type="text" id="newItemName" class="input-sm" placeholder="Item name (e.g. Tea, Coffee, Biscuit)" style="flex:2;min-width:150px;" />
+        <input type="number" id="newItemPrice" class="input-sm" placeholder="Price (Rs)" style="width:105px;" />
+        <select id="newItemCat" class="input-sm">
+          <option value="tea">Tea (Yellow)</option>
+          <option value="coffee">Coffee (Purple)</option>
+          <option value="biscuit">Biscuit (Green)</option>
+          <option value="other" selected>Other (Blue)</option>
+        </select>
+        <button class="btn-action secondary" onclick="addItem()">+ Add Item</button>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h3 style="margin-top:0;">Manage Items & Prices (Rs)</h3>
+      <div id="pricesSettings"></div>
+      <button id="savePricesBtn" class="btn-action hidden" style="margin-top:10px;" onclick="savePrices()">Save Prices</button>
+    </div>
+
+    <div class="section-card">
+      <h3 style="margin-top:0;">Backup & Restore Data</h3>
+      <p style="font-size:13px;color:#6b7280;margin-top:0;">Save a backup file to your phone so you never lose your monthly accounts.</p>
+      <div class="action-row">
+        <button class="btn-action secondary" onclick="exportBackup()">💾 Download Backup (.json)</button>
+        <label class="btn-action" style="cursor:pointer;">
+          📂 Restore Backup
+          <input type="file" accept=".json" onchange="importBackup(event)" style="display:none;" />
+        </label>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- INSTANT CONFIRMATION & UNDO BAR -->
+<div id="toastBar" class="toast-bar">
+  <span id="toastText">Saved!</span>
+  <button class="undo-btn" onclick="undoLastTap()">↩ Undo</button>
+</div>
+
+<script>
+const DEFAULT_PEOPLE = [];
+const DEFAULT_ITEMS = [];
+
+const CATEGORIES = [
+  { key: "tea", label: "🍵 Tea" },
+  { key: "coffee", label: "☕ Coffee" },
+  { key: "biscuit", label: "🍪 Biscuits" },
+  { key: "other", label: "🍽️ Other" }
+];
+
+let people = JSON.parse(localStorage.getItem("tb_people")) || DEFAULT_PEOPLE;
+let phones = JSON.parse(localStorage.getItem("tb_phones")) || {};
+let items = JSON.parse(localStorage.getItem("tb_items")) || DEFAULT_ITEMS;
+let logs = JSON.parse(localStorage.getItem("tb_logs")) || [];
+let toastTimeout = null;
+
+function sanitizePhone(raw) {
+  return String(raw || "").replace(/\D/g, "");
+}
+
+function saveState() {
+  localStorage.setItem("tb_people", JSON.stringify(people));
+  localStorage.setItem("tb_phones", JSON.stringify(phones));
+  localStorage.setItem("tb_items", JSON.stringify(items));
+  localStorage.setItem("tb_logs", JSON.stringify(logs));
+}
+
+const todayStr = new Date().toLocaleDateString("en-CA");
+document.getElementById("activeDate").value = todayStr;
+document.getElementById("summaryMonth").value = todayStr.slice(0, 7);
+document.getElementById("activeDate").addEventListener("change", () => {
+  renderTapScreen();
+  if (!document.getElementById("tab-summary").classList.contains("hidden")) {
+    renderSummary();
+  }
+});
+
+function switchTab(tab) {
+  ["tap", "summary", "log", "settings"].forEach((t, idx) => {
+    document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+    document.querySelectorAll(".tab-btn")[idx].classList.toggle("active", t === tab);
+  });
+  if (tab === "tap") renderTapScreen();
+  if (tab === "summary") renderSummary();
+  if (tab === "log") renderLog();
+  if (tab === "settings") renderSettings();
+}
+
+function recordOrder(person, itemId) {
+  const item = items.find(i => i.id === itemId);
+  if (!item) return;
+  const selectedDate = document.getElementById("activeDate").value || todayStr;
+  const nowTime = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+  const entry = {
+    id: Date.now() + Math.random(),
+    date: selectedDate,
+    time: nowTime,
+    customer: person,
+    itemId: item.id,
+    itemName: item.name,
+    cat: item.cat || "other",
+    qty: 1,
+    unitPrice: Number(item.price),
+    total: Number(item.price)
+  };
+
+  logs.push(entry);
+  saveState();
+  renderTapScreen();
+  showToast(`Added ${item.short} (Rs ${item.price}) for ${person}`);
+}
+
+function showToast(msg) {
+  const bar = document.getElementById("toastBar");
+  document.getElementById("toastText").textContent = msg;
+  bar.style.display = "flex";
+  if (toastTimeout) clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => {
+    bar.style.display = "none";
+  }, 5000);
+}
+
+function undoLastTap() {
+  if (logs.length === 0) return;
+  const removed = logs.pop();
+  saveState();
+  renderTapScreen();
+  document.getElementById("toastBar").style.display = "none";
+  alert(`Removed last entry: ${removed.itemName} for ${removed.customer}`);
+}
+
+function getCutoffDateForMonth(monthStr) {
+  const targetMonth = monthStr || todayStr.slice(0, 7);
+  const activeDateVal = document.getElementById("activeDate").value || todayStr;
+  if (activeDateVal.startsWith(targetMonth)) {
+    return activeDateVal;
+  }
+  const [y, m] = targetMonth.split("-").map(Number);
+  const lastDay = new Date(y, m, 0).getDate();
+  return `${targetMonth}-${String(lastDay).padStart(2, "0")}`;
+}
+
+function getCustomerLogsUntilDate(person, monthStr, cutoffDate) {
+  const startDate = `${monthStr}-01`;
+  return logs.filter(
+    l => l.customer === person && l.date >= startDate && l.date <= cutoffDate
+  );
+}
+
+function sendCustomerWhatsApp(person, monthStr) {
+  const targetMonth = monthStr || document.getElementById("summaryMonth").value || (document.getElementById("activeDate").value || todayStr).slice(0, 7);
+  const cutoffDate = getCutoffDateForMonth(targetMonth);
+  const pLogs = getCustomerLogsUntilDate(person, targetMonth, cutoffDate);
+
+  let totalBill = 0;
+  const itemSummaryMap = new Map();
+
+  items.forEach(item => {
+    itemSummaryMap.set(item.id, { name: item.name, qty: 0, amount: 0 });
+  });
+
+  pLogs.forEach(l => {
+    const qty = Number(l.qty || 1);
+    const amt = Number(l.total || 0);
+    totalBill += amt;
+
+    if (itemSummaryMap.has(l.itemId)) {
+      const entry = itemSummaryMap.get(l.itemId);
+      entry.qty += qty;
+      entry.amount += amt;
+    } else {
+      const key = "extra_" + (l.itemId || l.itemName);
+      if (!itemSummaryMap.has(key)) {
+        itemSummaryMap.set(key, { name: l.itemName || "Other Item", qty: 0, amount: 0 });
+      }
+      const entry = itemSummaryMap.get(key);
+      entry.qty += qty;
+      entry.amount += amt;
+    }
+  });
+
+  const usedLines = [];
+  itemSummaryMap.forEach(entry => {
+    if (entry.qty > 0 || entry.amount > 0) {
+      usedLines.push(`• ${entry.name}: ${entry.qty} (Rs ${entry.amount.toLocaleString()})`);
+    }
+  });
+
+  let msg = `☕ *Tea & Refreshment Bill*\n`;
+  msg += `👤 *${person}*\n`;
+  msg += `📅 Period: ${targetMonth}-01 to *${cutoffDate}*\n`;
+  msg += `--------------------------------\n`;
+  if (usedLines.length > 0) {
+    msg += usedLines.join("\n") + `\n`;
+  } else {
+    msg += `No items recorded in this period.\n`;
+  }
+  msg += `--------------------------------\n`;
+  msg += `💰 *Total Bill: Rs ${totalBill.toLocaleString()}*`;
+
+  const cleanPhone = sanitizePhone(phones[person]);
+  const waUrl = cleanPhone
+    ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`
+    : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+
+  const opened = window.open(waUrl, "_blank", "noopener,noreferrer");
+  if (!opened) {
+    copyTextWithAlert(msg, "WhatsApp popup was blocked. Bill copied to clipboard so you can paste it into WhatsApp.");
+  }
+}
+
+function renderTapScreen() {
+  const query = document.getElementById("searchInput").value.toLowerCase();
+  const activeDate = document.getElementById("activeDate").value;
+  const activeMonth = activeDate.slice(0, 7);
+  const container = document.getElementById("peopleList");
+
+  if (people.length === 0) {
+    container.innerHTML = `
+      <div class="empty-box">
+        <p style="margin-top:0;font-weight:700;">No customers added yet.</p>
+        <p style="font-size:13px;color:#6b7280;">Go to Settings to add customer names, WhatsApp numbers, and items with prices.</p>
+        <button class="btn-action" onclick="switchTab('settings')">⚙ Go to Settings</button>
+      </div>
+    `;
+    return;
+  }
+
+  let html = "";
+  people.filter(p => p.toLowerCase().includes(query)).forEach(person => {
+    const pIdx = people.indexOf(person);
+    const personLogsMonth = logs.filter(l => l.customer === person && l.date.startsWith(activeMonth));
+    const monthTotal = personLogsMonth.reduce((sum, l) => sum + Number(l.total), 0);
+
+    const todayLogs = logs.filter(l => l.customer === person && l.date === activeDate);
+    const todayTotal = todayLogs.reduce((sum, l) => sum + Number(l.total), 0);
+    const hasPhone = Boolean(sanitizePhone(phones[person]));
+
+    let buttonsHtml = "";
+    if (items.length === 0) {
+      buttonsHtml = `<p style="font-size:12px;color:#6b7280;margin:4px 0;">No items added yet. Add items in Settings.</p>`;
+    } else {
+      items.forEach(item => {
+        const countToday = todayLogs.filter(l => l.itemId === item.id).reduce((s, l) => s + Number(l.qty || 1), 0);
+        buttonsHtml += `
+          <div class="item-btn ${item.cat}" data-pidx="${pIdx}" data-itemid="${item.id}" onclick="handleTapClick(this)">
+            ${countToday > 0 ? `<span class="badge">${countToday}</span>` : ""}
+            <div class="btn-title">${item.short}</div>
+            <div class="btn-price">Rs ${item.price}</div>
+          </div>
+        `;
+      });
+    }
+
+    html += `
+      <div class="person-card">
+        <div class="person-header">
+          <span class="person-name">${person}</span>
+          <div class="person-right">
+            <span class="person-stats">Today: Rs ${todayTotal} | Month: Rs ${monthTotal}</span>
+            <button class="wa-btn" data-pidx="${pIdx}" data-month="${activeMonth}" onclick="handleRowWhatsApp(this)" title="${hasPhone ? "Send to +" + sanitizePhone(phones[person]) : "Send via WhatsApp (no number saved)"}">📲 WhatsApp${hasPhone ? "" : "?"}</button>
+          </div>
+        </div>
+        <div class="btn-grid">
+          ${buttonsHtml}
+        </div>
+      </div>
+    `;
+  });
+
+  container.innerHTML = html || `<p style="text-align:center;color:#6b7280;">No matching customer found.</p>`;
+}
+
+function handleTapClick(el) {
+  const person = people[Number(el.dataset.pidx)];
+  const itemId = el.dataset.itemid;
+  if (person && itemId) recordOrder(person, itemId);
+}
+
+function handleRowWhatsApp(el) {
+  const person = people[Number(el.dataset.pidx)];
+  const monthStr = el.dataset.month;
+  if (person) sendCustomerWhatsApp(person, monthStr);
+}
+
+function getItemCategory(logEntry) {
+  if (logEntry.cat && ["tea", "coffee", "biscuit", "other"].includes(logEntry.cat)) {
+    return logEntry.cat;
+  }
+  const matchedItem = items.find(i => i.id === logEntry.itemId);
+  if (matchedItem && matchedItem.cat) return matchedItem.cat;
+
+  const lower = (logEntry.itemName || "").toLowerCase();
+  if (lower.includes("tea")) return "tea";
+  if (lower.includes("coffee")) return "coffee";
+  if (lower.includes("biscuit") || lower.includes("snack")) return "biscuit";
+  return "other";
+}
+
+function renderSummary() {
+  const month = document.getElementById("summaryMonth").value;
+  const selectedDay = document.getElementById("activeDate").value || todayStr;
+  const monthLogs = logs.filter(l => l.date.startsWith(month));
+  const dayLogs = logs.filter(l => l.date === selectedDay);
+
+  let grandTotal = 0;
+  const columnQtyTotals = {};
+  items.forEach(i => { columnQtyTotals[i.id] = 0; });
+
+  let html = `
+    <table>
+      <thead>
+        <tr>
+          <th>Customer</th>
+          ${items.map(i => `<th class="num">${i.short}</th>`).join("")}
+          <th class="num">Total (Rs)</th>
+          <th class="num">WhatsApp</th>
+        </tr>
+      </thead>
+      <tbody>
+  `;
+
+  people.forEach((person, pIdx) => {
+    const pLogs = monthLogs.filter(l => l.customer === person);
+    let personTotal = 0;
+    let cells = "";
+
+    items.forEach(item => {
+      const matchingLogs = pLogs.filter(l => l.itemId === item.id);
+      const qty = matchingLogs.reduce((s, l) => s + Number(l.qty || 1), 0);
+      const amount = matchingLogs.reduce((s, l) => s + Number(l.total), 0);
+      columnQtyTotals[item.id] += qty;
+      personTotal += amount;
+      cells += `<td class="num">${qty}</td>`;
+    });
+
+    const currentItemIds = new Set(items.map(i => i.id));
+    const deletedItemsTotal = pLogs
+      .filter(l => !currentItemIds.has(l.itemId))
+      .reduce((s, l) => s + Number(l.total), 0);
+    personTotal += deletedItemsTotal;
+
+    grandTotal += personTotal;
+    html += `
+      <tr>
+        <td><strong>${person}</strong></td>
+        ${cells}
+        <td class="num"><strong>Rs ${personTotal.toLocaleString()}</strong></td>
+        <td class="num"><button class="wa-btn" data-pidx="${pIdx}" data-month="${month}" onclick="handleRowWhatsApp(this)">📲 Send</button></td>
+      </tr>
+    `;
+  });
+
+  html += `
+    <tr style="background:#f3f4f6;font-weight:700;">
+      <td>Total Items Used (${month})</td>
+      ${items.map(i => `<td class="num">${columnQtyTotals[i.id].toLocaleString()}</td>`).join("")}
+      <td class="num">Rs ${grandTotal.toLocaleString()}</td>
+      <td></td>
+    </tr>
+    <tr style="background:#eff6ff;font-size:14px;">
+      <td><strong>Grand Total</strong></td>
+      <td colspan="${items.length}"></td>
+      <td class="num"><strong>Rs ${grandTotal.toLocaleString()}</strong></td>
+      <td></td>
+    </tr>
+    </tbody></table>
+  `;
+
+  document.getElementById("summaryTableWrap").innerHTML = html;
+  renderItemAndCategoryTotals(selectedDay, dayLogs, month, monthLogs);
+}
+
+function renderItemAndCategoryTotals(selectedDay, dayLogs, month, monthLogs) {
+  document.getElementById("itemTotalsSubtitle").textContent =
+    `Daily figures are for ${selectedDay} (Top Date Picker) • Monthly figures are for ${month} (Month Selector above)`;
+
+  const catTotals = {};
+  CATEGORIES.forEach(c => {
+    catTotals[c.key] = { dayQty: 0, dayAmt: 0, monthQty: 0, monthAmt: 0 };
+  });
+
+  dayLogs.forEach(l => {
+    const cat = getItemCategory(l);
+    catTotals[cat].dayQty += Number(l.qty || 1);
+    catTotals[cat].dayAmt += Number(l.total || 0);
+  });
+
+  monthLogs.forEach(l => {
+    const cat = getItemCategory(l);
+    catTotals[cat].monthQty += Number(l.qty || 1);
+    catTotals[cat].monthAmt += Number(l.total || 0);
+  });
+
+  let catHtml = `<div class="cat-grid">`;
+  CATEGORIES.forEach(c => {
+    const t = catTotals[c.key];
+    catHtml += `
+      <div class="cat-box ${c.key}">
+        <div class="cat-title">${c.label}</div>
+        <div class="cat-line">Day: <strong>${t.dayQty}</strong> (Rs ${t.dayAmt.toLocaleString()})</div>
+        <div class="cat-line">Month: <strong>${t.monthQty}</strong> (Rs ${t.monthAmt.toLocaleString()})</div>
+      </div>
+    `;
+  });
+  catHtml += `</div>`;
+  document.getElementById("categoryTotalsWrap").innerHTML = catHtml;
+
+  const knownIds = new Set(items.map(i => i.id));
+  const extraItemMap = new Map();
+
+  [...dayLogs, ...monthLogs].forEach(l => {
+    if (!knownIds.has(l.itemId)) {
+      if (!extraItemMap.has(l.itemId)) {
+        extraItemMap.set(l.itemId, {
+          id: l.itemId,
+          name: (l.itemName || "Removed Item") + " (Past)",
+          cat: getItemCategory(l)
+        });
+      }
+    }
+  });
+
+  const allDisplayItems = [...items, ...extraItemMap.values()];
+  let dayAllQty = 0, dayAllAmt = 0, monthAllQty = 0, monthAllAmt = 0;
+
+  let rowsHtml = "";
+  allDisplayItems.forEach(item => {
+    const dMatch = dayLogs.filter(l => l.itemId === item.id);
+    const mMatch = monthLogs.filter(l => l.itemId === item.id);
+
+    const dQty = dMatch.reduce((s, l) => s + Number(l.qty || 1), 0);
+    const dAmt = dMatch.reduce((s, l) => s + Number(l.total || 0), 0);
+    const mQty = mMatch.reduce((s, l) => s + Number(l.qty || 1), 0);
+    const mAmt = mMatch.reduce((s, l) => s + Number(l.total || 0), 0);
+
+    dayAllQty += dQty;
+    dayAllAmt += dAmt;
+    monthAllQty += mQty;
+    monthAllAmt += mAmt;
+
+    rowsHtml += `
+      <tr>
+        <td><strong>${item.name}</strong></td>
+        <td class="num">${dQty}</td>
+        <td class="num">Rs ${dAmt.toLocaleString()}</td>
+        <td class="num">${mQty}</td>
+        <td class="num">Rs ${mAmt.toLocaleString()}</td>
+      </tr>
+    `;
+  });
+
+  document.getElementById("itemBreakdownWrap").innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th class="num">Day Qty</th>
+          <th class="num">Day Rs</th>
+          <th class="num">Month Qty</th>
+          <th class="num">Month Rs</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rowsHtml}
+        <tr style="background:#f9fafb;font-weight:700;">
+          <td>All Items Total</td>
+          <td class="num">${dayAllQty.toLocaleString()}</td>
+          <td class="num">Rs ${dayAllAmt.toLocaleString()}</td>
+          <td class="num">${monthAllQty.toLocaleString()}</td>
+          <td class="num">Rs ${monthAllAmt.toLocaleString()}</td>
+        </tr>
+      </tbody>
+    </table>
+  `;
+}
+
+function renderLog() {
+  const recent = [...logs].reverse();
+  if (recent.length === 0) {
+    document.getElementById("logTableWrap").innerHTML = `<p style="color:#6b7280;">No entries recorded yet.</p>`;
+    return;
+  }
+
+  let html = `
+    <table>
+      <thead>
+        <tr>
+          <th>Date & Time</th>
+          <th>Customer</th>
+          <th>Item</th>
+          <th class="num">Rs</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+  `;
+
+  recent.slice(0, 250).forEach(l => {
+    html += `
+      <tr>
+        <td>${l.date}<br><small style="color:#6b7280">${l.time || ""}</small></td>
+        <td><strong>${l.customer}</strong></td>
+        <td>${l.itemName}</td>
+        <td class="num">Rs ${l.total}</td>
+        <td class="num"><button onclick="deleteLog(${l.id})" style="border:none;background:none;color:#dc2626;cursor:pointer;font-weight:700;">✕</button></td>
+      </tr>
+    `;
+  });
+
+  html += `</tbody></table>`;
+  document.getElementById("logTableWrap").innerHTML = html;
+}
+
+function deleteLog(id) {
+  if (!confirm("Delete this log entry?")) return;
+  logs = logs.filter(l => l.id !== id);
+  saveState();
+  renderLog();
+  renderTapScreen();
+}
+
+function renderSettings() {
+  const saveBtn = document.getElementById("savePricesBtn");
+  if (items.length === 0) {
+    document.getElementById("pricesSettings").innerHTML = `<p style="font-size:13px;color:#6b7280;margin:0;">No items added yet. Use "Add Item & Price" above.</p>`;
+    saveBtn.classList.add("hidden");
+  } else {
+    saveBtn.classList.remove("hidden");
+    let pHtml = "";
+    items.forEach((item, idx) => {
+      pHtml += `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;border-bottom:1px solid #f3f4f6;padding-bottom:6px;">
+          <span style="flex:1;font-size:14px;">${item.name}</span>
+          <input type="number" id="price_${idx}" class="input-sm" value="${item.price}" style="width:85px;text-align:right;" />
+          <button onclick="removeItem(${idx})" style="color:#dc2626;border:none;background:none;cursor:pointer;font-weight:700;padding:4px 8px;" title="Remove item">✕</button>
+        </div>
+      `;
+    });
+    document.getElementById("pricesSettings").innerHTML = pHtml;
+  }
+
+  if (people.length === 0) {
+    document.getElementById("customersSettings").innerHTML = `<p style="font-size:13px;color:#6b7280;margin:0;">No customers added yet. Use the form above to add a customer.</p>`;
+  } else {
+    let dHtml = "";
+    people.forEach((p, idx) => {
+      const currentPhone = phones[p] || "";
+      dHtml += `
+        <div class="doc-row">
+          <span><strong>${idx + 1}. ${p}</strong></span>
+          <div class="doc-controls">
+            <input type="tel" id="phone_${idx}" class="input-sm" value="${currentPhone}" placeholder="WhatsApp number" style="width:155px;padding:6px 8px;font-size:13px;" />
+            <button class="btn-sm" style="background:#059669;color:#fff;" onclick="saveCustomerPhone(${idx})">Save</button>
+            <button class="btn-sm" style="background:none;color:#dc2626;" onclick="removeCustomer(${idx})">Remove</button>
+          </div>
+        </div>
+      `;
+    });
+    document.getElementById("customersSettings").innerHTML = dHtml;
+  }
+}
+
+function saveCustomerPhone(idx) {
+  const person = people[idx];
+  if (!person) return;
+  const rawVal = document.getElementById("phone_" + idx).value.trim();
+  const cleaned = sanitizePhone(rawVal);
+
+  if (!rawVal) {
+    delete phones[person];
+  } else {
+    phones[person] = cleaned || rawVal;
+  }
+
+  saveState();
+  renderSettings();
+  renderTapScreen();
+  alert(cleaned ? `Saved WhatsApp number (+${cleaned}) for ${person}.` : `Cleared WhatsApp number for ${person}.`);
+}
+
+function addItem() {
+  const nameInput = document.getElementById("newItemName");
+  const priceInput = document.getElementById("newItemPrice");
+  const catInput = document.getElementById("newItemCat");
+
+  const name = nameInput.value.trim();
+  const price = Number(priceInput.value);
+  const cat = catInput.value;
+
+  if (!name) {
+    alert("Please enter an item name.");
+    return;
+  }
+  if (isNaN(price) || price < 0 || priceInput.value.trim() === "") {
+    alert("Please enter a valid price.");
+    return;
+  }
+
+  const icons = { tea: "🍵 ", coffee: "☕ ", biscuit: "🍪 ", other: "🍽️ " };
+  const shortLabel = (icons[cat] || "") + name;
+  const newId = "item_" + Date.now();
+
+  items.push({
+    id: newId,
+    name: name,
+    short: shortLabel,
+    price: price,
+    cat: cat
+  });
+
+  nameInput.value = "";
+  priceInput.value = "";
+  saveState();
+  renderSettings();
+  renderTapScreen();
+  alert(`Added "${name}" (Rs ${price})!`);
+}
+
+function removeItem(idx) {
+  if (!confirm(`Remove "${items[idx].name}" from the tap buttons? (Past records will still be kept in totals.)`)) return;
+  items.splice(idx, 1);
+  saveState();
+  renderSettings();
+  renderTapScreen();
+}
+
+function savePrices() {
+  items.forEach((item, idx) => {
+    const val = Number(document.getElementById("price_" + idx).value);
+    if (val >= 0) item.price = val;
+  });
+  saveState();
+  renderTapScreen();
+  alert("Prices updated! New entries will use the updated prices.");
+}
+
+function addCustomer() {
+  const input = document.getElementById("newCustomerName");
+  const phoneInput = document.getElementById("newCustomerPhone");
+  const name = input.value.trim();
+  if (!name) {
+    alert("Please enter a customer name.");
+    return;
+  }
+  if (people.includes(name)) {
+    alert("This customer name is already in the list.");
+    return;
+  }
+
+  const rawPhone = phoneInput.value.trim();
+  const cleanedPhone = sanitizePhone(rawPhone);
+
+  people.push(name);
+  if (cleanedPhone) {
+    phones[name] = cleanedPhone;
+  } else if (rawPhone) {
+    phones[name] = rawPhone;
+  }
+
+  input.value = "";
+  phoneInput.value = "";
+  saveState();
+  renderSettings();
+  renderTapScreen();
+}
+
+function removeCustomer(idx) {
+  const removedName = people[idx];
+  if (!confirm(`Remove ${removedName} from the list?`)) return;
+  delete phones[removedName];
+  people.splice(idx, 1);
+  saveState();
+  renderSettings();
+  renderTapScreen();
+}
+
+function exportSummaryCSV() {
+  const month = document.getElementById("summaryMonth").value;
+  const monthLogs = logs.filter(l => l.date.startsWith(month));
+  let csv = ["Customer," + items.map(i => `"${i.name}"`).join(",") + ",Total (Rs)"];
+  const colTotals = {};
+  items.forEach(i => { colTotals[i.id] = 0; });
+  let grandTotal = 0;
+
+  people.forEach(person => {
+    const pLogs = monthLogs.filter(l => l.customer === person);
+    let total = 0;
+    const counts = items.map(item => {
+      const matchingLogs = pLogs.filter(l => l.itemId === item.id);
+      const qty = matchingLogs.reduce((s, l) => s + Number(l.qty || 1), 0);
+      colTotals[item.id] += qty;
+      total += matchingLogs.reduce((s, l) => s + Number(l.total), 0);
+      return qty;
+    });
+    const currentItemIds = new Set(items.map(i => i.id));
+    total += pLogs.filter(l => !currentItemIds.has(l.itemId)).reduce((s, l) => s + Number(l.total), 0);
+    grandTotal += total;
+
+    csv.push(`"${person}",${counts.join(",")},${total}`);
+  });
+
+  csv.push(`"Total Items Used",${items.map(i => colTotals[i.id]).join(",")},${grandTotal}`);
+
+  downloadFile(csv.join("\n"), `Monthly_Bill_${month}.csv`, "text/csv;charset=utf-8;");
+}
+
+function exportLogCSV() {
+  let csv = ["Date,Time,Customer,Item,Quantity,Unit Price (Rs),Line Total (Rs)"];
+  logs.forEach(l => {
+    csv.push(`${l.date},${l.time || ""},"${l.customer}","${l.itemName}",${l.qty},${l.unitPrice},${l.total}`);
+  });
+  downloadFile(csv.join("\n"), `Tea_Boy_Daily_Log.csv`, "text/csv;charset=utf-8;");
+}
+
+function exportBackup() {
+  const backupData = JSON.stringify({ people, phones, items, logs }, null, 2);
+  downloadFile(backupData, `Tea_Boy_Backup_${todayStr}.json`, "application/json");
+}
+
+function importBackup(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (data.people && data.items && data.logs) {
+        people = data.people;
+        phones = data.phones && typeof data.phones === "object" ? data.phones : {};
+        items = data.items;
+        logs = data.logs;
+        saveState();
+        renderTapScreen();
+        alert("Backup restored successfully!");
+      } else {
+        alert("Invalid backup file format.");
+      }
+    } catch (err) {
+      alert("Could not read backup file.");
+    }
+    event.target.value = "";
+  };
+  reader.readAsText(file);
+}
+
+function downloadFile(content, filename, mimeType) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function copyTextWithAlert(text, message) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => {
+      alert(message);
+    }).catch(() => fallbackCopy(text, message));
+  } else {
+    fallbackCopy(text, message);
+  }
+}
+
+function copyWhatsAppBill() {
+  const month = document.getElementById("summaryMonth").value;
+  const monthLogs = logs.filter(l => l.date.startsWith(month));
+  let grandTotal = 0;
+
+  let text = `☕ *Tea Boy Monthly Bill (${month})*\n`;
+  text += `--------------------------------\n`;
+
+  people.forEach(person => {
+    const pLogs = monthLogs.filter(l => l.customer === person);
+    let personTotal = 0;
+    let breakdown = [];
+
+    items.forEach(item => {
+      const matchingLogs = pLogs.filter(l => l.itemId === item.id);
+      const qty = matchingLogs.reduce((s, l) => s + Number(l.qty || 1), 0);
+      const amount = matchingLogs.reduce((s, l) => s + Number(l.total), 0);
+      if (qty > 0) {
+        personTotal += amount;
+        breakdown.push(`${item.short.replace(/^[^\w]+/, "")}: ${qty}`);
+      }
+    });
+
+    const currentItemIds = new Set(items.map(i => i.id));
+    const deletedLogs = pLogs.filter(l => !currentItemIds.has(l.itemId));
+    if (deletedLogs.length > 0) {
+      const delAmt = deletedLogs.reduce((s, l) => s + Number(l.total), 0);
+      personTotal += delAmt;
+      breakdown.push(`Other: Rs ${delAmt}`);
+    }
+
+    if (personTotal > 0) {
+      grandTotal += personTotal;
+      text += `*${person}*: Rs ${personTotal.toLocaleString()} (${breakdown.join(", ")})\n`;
+    }
+  });
+
+  text += `--------------------------------\n`;
+  text += `*Grand Total: Rs ${grandTotal.toLocaleString()}*`;
+
+  copyTextWithAlert(text, "Monthly bill copied! You can now paste it into WhatsApp.");
+}
+
+function fallbackCopy(text, message = "Monthly bill copied! You can now paste it into WhatsApp.") {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  document.execCommand("copy");
+  document.body.removeChild(ta);
+  alert(message);
+}
+
+renderTapScreen();
+</script>
+</body>
+</html>
